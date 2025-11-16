@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Asistencia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <span class="app-title">Control de Asistencia</span>
+            <div>
+                <a href="{{ url_for('reportes') }}" class="nav-link">Reportes</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar Sesión</a>
+            </div>
+        </div>
+        
+        <h1 class="main-title">Registro de Personal</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST">
+            <label for="empleado_id">ID del Empleado:</label>
+            <input type="text" id="empleado_id" name="empleado_id" required>
+            
+            <label for="nombre_empleado">Nombre del Empleado:</label>
+            <input type="text" id="nombre_empleado" name="nombre_empleado" required>
+            
+            <label for="accion">Acción:</label>
+            <select id="accion" name="accion">
+                <option value="entrada">Entrada</option>
+                <option value="salida">Salida</option>
+            </select>
+            
+            <button type="submit">Registrar Asistencia</button>
+        </form>
+
+        <hr>
+
+        <h2>Registros Recientes</h2>
+        {% if registros %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Empleado</th>
+                        <th>Nombre</th>
+                        <th>Acción</th>
+                        <th>Fecha/Hora</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td>{{ registro.empleado_id }}</td>
+                        <td>{{ registro.nombre_empleado }}</td>
+                        <td class="accion-{{ registro.accion }}">{{ registro.accion.capitalize() }}</td>
+                        <td>{{ registro.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Aún no hay registros de asistencia.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes de Asistencia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <span class="app-title">Control de Asistencia</span>
+            <div>
+                <a href="{{ url_for('index') }}" class="nav-link">Registro</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Cerrar Sesión</a>
+            </div>
+        </div>
+        
+        <h1 class="main-title">Reportes de Asistencia</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div style="text-align: center; margin-bottom: 25px;">
+             <a href="{{ url_for('generar_pdf_general') }}" class="pdf-btn" style="background-color: #3498db; margin-bottom: 0;" target="_blank">
+                Descargar Reporte General (Todos los Registros)
+            </a>
+        </div>
+        
+        <hr>
+
+        <form action="{{ url_for('reportes') }}" method="GET" class="search-form">
+            <label for="empleado_id">Buscar Reporte Individual por ID:</label>
+            <input type="text" id="empleado_id" name="empleado_id" 
+                   value="{{ empleado_id_buscado or '' }}" required>
+            <button type="submit">Buscar</button>
+        </form>
+
+        <hr>
+
+        {% if empleado_id_buscado %}
+            <h2>Resultados para ID: {{ empleado_id_buscado }}</h2>
+            
+            <a href="{{ url_for('generar_pdf', empleado_id=empleado_id_buscado) }}" class="pdf-btn" target="_blank">
+                Generar Reporte PDF (ID Específico)
+            </a>
+            
+        {% endif %}
+
+        {% if registros %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Empleado</th>
+                        <th>Nombre</th>
+                        <th>Acción</th>
+                        <th>Fecha/Hora</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for registro in registros %}
+                    <tr>
+                        <td>{{ registro.empleado_id }}</td>
+                        <td>{{ registro.nombre_empleado }}</td>
+                        <td class="accion-{{ registro.accion }}">{{ registro.accion.capitalize() }}</td>
+                        <td>{{ registro.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% elif empleado_id_buscado %}
+            <p>No se encontraron registros para el ID **{{ empleado_id_buscado }}**.</p>
+        {% else %}
+            <p>Introduce un ID de empleado para generar un reporte individual, o usa el botón de Reporte General.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
