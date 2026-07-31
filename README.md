@@ -43,11 +43,15 @@ Codigo_de_sistema_asistencia-01/
 Clonar el Repositorio e Instalar Dependencias:
 
 Bash
+
 pip install -r requirements.txt
+
 Ejecutar la Aplicación:
 
 Bash
+
 python app.py
+
 Al iniciar por primera vez, el sistema creará automáticamente la base de datos asistencia.db y un usuario administrador inicial con las credenciales: Usuario: admin | Contraseña: password123.
 
 Personalizar la Configuración:
